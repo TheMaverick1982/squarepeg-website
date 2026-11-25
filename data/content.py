@@ -1371,6 +1371,37 @@ EVENTS = {
             "host": "Hosted with Audrey Weiss",
         },
     ],
+    "east-hartford-ct": [
+        {
+            # The Chamber's event, hosted in our dining room -- SPARC is the
+            # CT River Valley Chamber's young professionals group. Registration
+            # is on their side, so the button goes to their page.
+            #
+            # Their listing has our address as "130 Long Hill Road"; it is Long
+            # Hill Street. Ours is right, theirs needs a correction.
+            #
+            # Their page also says "first drink is on the house". Left out
+            # deliberately: we don't give away alcohol, and whose tab that is
+            # has not been confirmed.
+            #
+            # Dec 3 2026 is a Thursday -- checked.
+            "title": "Sweaters, Slices & Bingo",
+            "date": "2026-12-03",
+            "announce": "2026-11-25",
+            "kicker": "Young professionals mixer",
+            "blurb": "Holiday bingo, questionable sweaters and a room full of people "
+                     "who have also just left the office. SPARC \u2014 the CT River "
+                     "Valley Chamber\u2019s young professionals group \u2014 takes over "
+                     "the dining room for a few rounds, with pizza samples and fried "
+                     "dough out of our kitchen and the happy hour menu running right "
+                     "through it.",
+            "meta": ["5:30 \u2013 7:30 PM", "Free for SPARC members",
+                     "$25 for non-members under 40", "Ugly sweaters encouraged"],
+            "url": "https://www.crvchamber.org/events/register/19515",
+            "cta": "Register with the Chamber",
+            "host": "Hosted with SPARC, the CT River Valley Chamber of Commerce",
+        },
+    ],
 }
 
 # ---------------------------------------------------------------------------
