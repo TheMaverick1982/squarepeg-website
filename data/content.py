@@ -1380,9 +1380,10 @@ EVENTS = {
             # Their listing has our address as "130 Long Hill Road"; it is Long
             # Hill Street. Ours is right, theirs needs a correction.
             #
-            # Their page also says "first drink is on the house". Left out
-            # deliberately: we don't give away alcohol, and whose tab that is
-            # has not been confirmed.
+            # Their listing says "first drink is on the house" and that happy
+            # hour runs throughout. Both are left out: we don't push drinks on
+            # our own materials, and happy hour (2-6pm) covers only the first
+            # half hour of a 5:30-7:30 event anyway.
             #
             # Dec 3 2026 is a Thursday -- checked.
             "title": "Sweaters, Slices & Bingo",
@@ -1393,8 +1394,7 @@ EVENTS = {
                      "who have also just left the office. SPARC \u2014 the CT River "
                      "Valley Chamber\u2019s young professionals group \u2014 takes over "
                      "the dining room for a few rounds, with pizza samples and fried "
-                     "dough out of our kitchen and the happy hour menu running right "
-                     "through it.",
+                     "dough out of our kitchen.",
             "meta": ["5:30 \u2013 7:30 PM", "Free for SPARC members",
                      "$25 for non-members under 40", "Ugly sweaters encouraged"],
             "url": "https://www.crvchamber.org/events/register/19515",

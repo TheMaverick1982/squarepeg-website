@@ -226,9 +226,8 @@ def draw(path, W, H, qr=True):
                  y + 12 * sq, WHITE)
 
         y -= 72 * sq
-        for line in wrap(c, "A few rounds of holiday bingo, pizza samples and fried "
-                            "dough out of our kitchen, and the happy hour menu right "
-                            "through it.", "R", 28 * sq, 820 * sq):
+        for line in wrap(c, "A few rounds of holiday bingo, with pizza samples "
+                            "and fried dough out of our kitchen.", "R", 28 * sq, 820 * sq):
             left(c, line, "R", 28 * sq, x, y, DIM); y -= 40 * sq
 
         y -= 26 * sq
@@ -275,8 +274,8 @@ def draw(path, W, H, qr=True):
         centered(c, "5:30 – 7:30 PM", "B", 29 * s, cx, H - 546 * h, TEAL)
 
         yb = H - 606 * h
-        for line in wrap(c, "Holiday bingo, pizza samples and fried dough, and the "
-                            "happy hour menu right through it.", "R", 25 * s, W * 0.70):
+        for line in wrap(c, "Holiday bingo, plus pizza samples and fried dough "
+                            "out of our kitchen.", "R", 25 * s, W * 0.70):
             centered(c, line, "R", 25 * s, cx, yb, DIM); yb -= 36 * h
 
         centered(c, "Free for SPARC members", "B", 26 * s, cx, H - 690 * h, CREAM)
