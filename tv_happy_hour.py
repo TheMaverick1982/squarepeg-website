@@ -24,8 +24,10 @@ sys.path.insert(0, str(ROOT / "data"))
 from content import HAPPY_HOUR, LOCATIONS  # noqa: E402
 
 FONTS = ROOT / "src" / "fonts-ttf"
-LOGO = Path("/root/.claude/uploads/4ff3a4eb-23fa-5425-8635-6d1c14f758c6/040f81d0-image.png")
-OUT = Path("/mnt/user-data/outputs")
+# Both were absolute paths into a long-gone session scratch dir, so this
+# script only ever ran once. Repo-relative now, so it regenerates anywhere.
+LOGO = ROOT / "src" / "brand" / "logo-src.png"
+OUT = ROOT / "Claude outputs" / "happy-hour"
 
 for alias, fn in [("D", "big-shoulders-display-latin-900-normal"),
                   ("B", "figtree-latin-800-normal"),
