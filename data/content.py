@@ -1487,6 +1487,27 @@ PARTNERS = {
                      "Stonington stores.",
         },
     ],
+    "shelton-ct": [
+        {
+            # Already a working partner rather than a cold one: they ran Kids
+            # Pizza & Paint with us on Nov 21 and the Winter Glasses night on
+            # Dec 2, both in the Shelton dining room.
+            #
+            # Offer is for Square Peg Rewards members, not every customer --
+            # which is why the line names the app rather than "customers".
+            "name": "Artistry Creative Studio",
+            "url": "https://artistry-creative-studio.com/",
+            "logo": "partner-artistry-creative-studio",
+            "what": "Art classes & creative studio",
+            "where": "Shelton, CT",
+            "blurb": "A studio built for people who think they can\u2019t draw. "
+                     "Step-by-step canvas nights, kids\u2019 classes and private "
+                     "parties, with every material on the table and nothing to "
+                     "bring. They run our paint nights in Shelton.",
+            "offer": "10% off online for Square Peg Rewards members",
+            "code": "PEG10",
+        },
+    ],
     "glastonbury-ct": [
         {
             "name": "Pride Sports League",
