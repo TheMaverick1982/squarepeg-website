@@ -1,7 +1,7 @@
 {
  "/": {
-  "date": "2026-11-17",
-  "hash": "d3739266a1c521a3c13208c0da64840b"
+  "date": "2026-11-30",
+  "hash": "0faa442971e5a22be0217f1bd1cde982"
  },
  "/about/": {
   "date": "2026-11-17",
@@ -28,8 +28,8 @@
   "hash": "4b574eba68ca72f6866a3d112f8dbcd8"
  },
  "/deals/": {
-  "date": "2026-11-17",
-  "hash": "4f3fe751af4996a53d18bea241262d1a"
+  "date": "2026-11-30",
+  "hash": "b3979a04b344b35fe1e974f31c0ad7a7"
  },
  "/entertainment/": {
   "date": "2026-11-25",
@@ -65,43 +65,43 @@
  },
  "/locations/berlin-ct/": {
   "date": "2026-11-30",
-  "hash": "c1b0e716421f81f1e85bb7d00ed96f1e"
+  "hash": "4e3f4d164a1e90d2a7ab2850c16ff961"
  },
  "/locations/bolton-ct/": {
   "date": "2026-11-30",
-  "hash": "a4cf4ad6860d2b5ac79ee00d426cf48a"
+  "hash": "52afd64c0fb64e67713493720d26e419"
  },
  "/locations/delray-beach-fl/": {
   "date": "2026-11-30",
-  "hash": "9a4e3d830cfd1ea3dfbaa34ce5658012"
+  "hash": "cad9eb67f97ac5bf80b6d224bbebb607"
  },
  "/locations/east-hartford-ct/": {
   "date": "2026-11-30",
-  "hash": "f94b8d286ab9530ad1698cce30e2dc32"
+  "hash": "c26b078357773e87a0511ed382fb3ab2"
  },
  "/locations/glastonbury-ct/": {
   "date": "2026-11-30",
-  "hash": "b921220dd2b03bdfff9e773a217b8a26"
+  "hash": "8de208c9b755f2f044ec484bba71bb4e"
  },
  "/locations/plainville-ct/": {
   "date": "2026-11-30",
-  "hash": "017c3186538b10bbe8b4e47888076d4e"
+  "hash": "4990b0691a2e71d96acf6b09b84981ba"
  },
  "/locations/preston-ct/": {
   "date": "2026-11-30",
-  "hash": "e084c75ed469d483c1cfaf434ce98e42"
+  "hash": "ea24889f972c7fcbe5ae7f84064ed166"
  },
  "/locations/shelton-ct/": {
   "date": "2026-11-30",
-  "hash": "e456397796e86a9855ea4ebcbdcaa654"
+  "hash": "35ba36ea2c369af06550b735799e9ace"
  },
  "/locations/storrs-ct/": {
   "date": "2026-11-30",
-  "hash": "a350aab0087e1d11fd4bdead94644a99"
+  "hash": "a501c92f5e2face6fc7f271178a66c68"
  },
  "/locations/vernon-ct/": {
   "date": "2026-11-30",
-  "hash": "9b2474831d67897972190d11035e49c3"
+  "hash": "7fb1975598e9c5a23b818340cf8d66c2"
  },
  "/monthly-specials/": {
   "date": "2026-11-17",

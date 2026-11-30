@@ -575,6 +575,19 @@ DEALS = [
         "expires": "2026-11-30",
         "expires_label": "Ends Nov 30",
     },
+    # December: $5 off $35. The lowest threshold and the smallest discount of
+    # the series so far -- 14% off at the threshold, against 17% for $6/$36 and
+    # 21% for October's $8/$38. December does not need buying; the deal is here
+    # to give members a reason to pick a weekday lunch out of a month that is
+    # already full of weekend plans.
+    {
+        "eyebrow": "Loyalty members only",
+        "headline": "$5 off when you spend $35+",
+        "detail": "Monday–Friday, dine-in. One use per member. Not valid with other offers. Tax & gratuity not included.",
+        "starts": "2026-12-01",
+        "expires": "2026-12-31",
+        "expires_label": "Ends Dec 31",
+    },
 ]
 # Legacy single-deal reference. Resolves to whichever deal is live today rather
 # than DEALS[0], which is the September one and has been expired since 1 Oct:
