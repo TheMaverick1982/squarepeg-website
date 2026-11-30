@@ -1,32 +1,33 @@
-"""The monthly loyalty deal slide — TV, Instagram and Facebook from one run.
+"""The monthly loyalty deal slide — TV, Facebook and Instagram from one run.
 
-Rebuild of the Canva slide that has been running each month, with one change
-that matters: it reads the offer out of DEALS in data/content.py rather than
-having the numbers typed in. The website and the TV screen are then the same
-offer by construction, and next month is a rerun, not a redesign.
+The offer is read out of DEALS in data/content.py rather than typed in, so the
+screen and the website are the same offer by construction and next month is a
+rerun rather than a redesign.
 
     python3 tv_loyalty_monthly.py              # the deal live today
     python3 tv_loyalty_monthly.py 2027-01-15   # whatever is live on that date
 
-If nothing is live on the date, it takes the next deal that starts after it --
-so this can be run on the 28th to prepare next month without editing anything.
+If nothing is live on the date it takes the next deal that starts after it, so
+this can be run on the 28th to stage next month without editing anything.
 
-Type sizes are not fixed. `fit()` solves for the size that makes each display
-line land on a target width, so "$5 off $35" and "$10 off $45" both fill the
-slide instead of one of them running short or off the edge.
+The design is a receipt, because a loyalty deal is arithmetic and arithmetic is
+the part people actually want to see. "$5 off $35" is an instruction; "YOU PAY
+30.00" is a number. No food: a photograph of a pizza says nothing about a
+discount, and the two compete for the same half-second of a diner's attention.
+
+Everything on the receipt is derived -- spend, reward, total, dates -- so a
+month with different numbers prints a correct receipt with no edits.
 
 Run:  python3 tv_loyalty_monthly.py
-Out:  Claude outputs/loyalty/SquarePeg-Loyalty-<Month>-{TV,Instagram,Facebook}.png
+Out:  Claude outputs/loyalty/SquarePeg-Loyalty-<Mon><Year>-{TV,Facebook,Instagram}.png
 """
 import re
 import subprocess
 import sys
 import datetime as dt
-from math import cos, sin, pi
 from pathlib import Path
 
 import qrcode
-from PIL import Image, ImageDraw
 from reportlab.pdfgen import canvas
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
@@ -38,7 +39,7 @@ sys.path.insert(0, str(ROOT))
 from data.content import DEALS  # noqa: E402
 
 FONTS = ROOT / "src" / "fonts-ttf"
-IMG = ROOT / "assets" / "img-src"
+SP_LOGO = ROOT / "src" / "brand" / "logo-on-dark.png"
 OUT = ROOT / "Claude outputs" / "loyalty"
 
 for alias, fn in [("D", "big-shoulders-display-latin-900-normal"),
@@ -48,22 +49,22 @@ for alias, fn in [("D", "big-shoulders-display-latin-900-normal"),
                   ("R", "figtree-latin-400-normal")]:
     pdfmetrics.registerFont(TTFont(alias, str(FONTS / f"{fn}.ttf")))
 
-RED = HexColor("#CE2027")        # the ground, sampled off the slide in use
-RED_D = HexColor("#B0171D")      # the asterisk, a shade down so it reads as texture
-CREAM = HexColor("#FBF0E2")
-GOLD = HexColor("#F5A623")
+INK = HexColor("#13171B")        # the ground
+INK_2 = HexColor("#1C2228")      # the hairline frame
+CREAM = HexColor("#FBF0E2")      # the receipt, and the display type
+PAPER_INK = HexColor("#20242A")  # type printed on the receipt
+PAPER_MID = HexColor("#6E757C")
+RED = HexColor("#CE2027")
+MUTED = HexColor("#98A0A8")
 WHITE = HexColor("#FFFFFF")
 
-APP_URL = "https://onelink.to/squarepeg-app"   # same onelink the printed slide uses
+APP_URL = "https://onelink.to/squarepeg-app"
 SIZES = [("TV", 1920, 1080), ("Facebook", 1200, 630), ("Instagram", 1080, 1080)]
-
-MONTHS = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June",
-          "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."]
 
 
 # ---------------------------------------------------------------- the offer
 def pick(on):
-    """The deal covering `on`, else the next one to start. Dates are plain
+    """The deal covering `on`, else the next one to start. The dates are plain
     ISO strings in content.py, which compare correctly as strings."""
     live = [d for d in DEALS if d["starts"] <= on <= d["expires"]]
     if live:
@@ -80,25 +81,38 @@ def parse(deal):
     if not m:
         raise SystemExit("Could not read the amounts out of %r. The slide expects "
                          "'$N off when you spend $M+'." % deal["headline"])
-    save, spend = m.group(1), m.group(2)
+    save, spend = int(m.group(1)), int(m.group(2))
     end = dt.date.fromisoformat(deal["expires"])
-    # The day window is the first sentence of `detail` ("Monday-Friday, dine-in.").
-    days = deal["detail"].split(",")[0].strip()
+    days = deal["detail"].split(",")[0].strip()        # "Monday-Friday"
     return {
         "save": save,
         "spend": spend,
+        "pay": spend - save,
         "days": days.upper().replace("–", " – "),
-        "expires": "Expires %s %d" % (MONTHS[end.month - 1], end.day),
-        "terms": deal["detail"],
-        "month": end.strftime("%B"),
+        "month": end.strftime("%B").upper(),
+        "ends": "ENDS %s %d" % (end.strftime("%B").upper(), end.day),
+        "thru": end.strftime("%m/%d/%y"),
         "stem": end.strftime("%b%Y"),
+        "month_title": end.strftime("%B"),
     }
 
 
 # ---------------------------------------------------------------- type tools
+def left(c, t, f, s, x, y, fill):
+    c.setFont(f, s); c.setFillColor(fill); c.drawString(x, y, t)
+
+
+def right(c, t, f, s, x, y, fill):
+    c.setFont(f, s); c.setFillColor(fill); c.drawRightString(x, y, t)
+
+
+def centered(c, t, f, s, cx, y, fill):
+    c.setFont(f, s); c.setFillColor(fill); c.drawCentredString(cx, y, t)
+
+
 def tracked(c, t, f, s, x, y, track, fill):
-    """Glyph by glyph: Big Shoulders sets $ hard against the character before
-    it, so "SPEND $35" collides when drawn as one string."""
+    """Glyph by glyph. Big Shoulders sets $ hard against the character before
+    it, so "$5 OFF" collides when drawn as one string."""
     c.setFont(f, s); c.setFillColor(fill)
     for ch in t:
         c.drawString(x, y, ch); x += c.stringWidth(ch, f, s) + track
@@ -109,13 +123,16 @@ def tracked_w(t, f, s, track):
     return sum(pdfmetrics.stringWidth(ch, f, s) + track for ch in t) - track
 
 
+def tracked_centered(c, t, f, s, cx, y, track, fill):
+    tracked(c, t, f, s, cx - tracked_w(t, f, s, track) / 2, y, track, fill)
+
+
 def fit(t, f, target, cap, track_ratio=0.03, lo=10, hi=400):
     """Point size whose tracked width lands on `target`, never above `cap`.
 
     Width alone is not enough: Big Shoulders is condensed, so a short line like
-    "GET $5 OFF" solves to a size whose caps are half the slide tall and crash
-    into the line above. `cap` holds the vertical rhythm steady and lets a
-    short month's line simply run narrower than a long one."""
+    "$5 OFF" solves to a size whose caps are half the slide tall. `cap` holds
+    the vertical rhythm steady and lets a short month's line run narrower."""
     for _ in range(40):
         mid = (lo + hi) / 2.0
         if tracked_w(t, f, mid, mid * track_ratio) < target:
@@ -126,198 +143,176 @@ def fit(t, f, target, cap, track_ratio=0.03, lo=10, hi=400):
     return sz, sz * track_ratio
 
 
-def left(c, t, f, s, x, y, fill):
-    c.setFont(f, s); c.setFillColor(fill); c.drawString(x, y, t)
+def dashed(c, x0, x1, y, col, w, dash):
+    c.saveState(); c.setStrokeColor(col); c.setLineWidth(w)
+    c.setDash(dash, dash * 1.6); c.line(x0, y, x1, y); c.restoreState()
 
 
-def centered(c, t, f, s, cx, y, fill):
-    c.setFont(f, s); c.setFillColor(fill); c.drawCentredString(cx, y, t)
-
-
-def rule(c, x0, x1, y, col, w=2):
-    c.setStrokeColor(col); c.setLineWidth(w); c.line(x0, y, x1, y)
-
-
-# ---------------------------------------------------------------- decoration
-def starburst(c, cx, cy, r_out, r_in, points, fill, rot=0.0):
-    c.setFillColor(fill)
-    p = c.beginPath()
-    for i in range(points * 2):
-        a = rot + i * pi / points
-        r = r_out if i % 2 == 0 else r_in
-        x, y = cx + r * cos(a), cy + r * sin(a)
-        p.moveTo(x, y) if i == 0 else p.lineTo(x, y)
-    p.close(); c.drawPath(p, stroke=0, fill=1)
-
-
-def asterisk(c, cx, cy, r, w, fill):
-    c.saveState(); c.setFillColor(fill); c.translate(cx, cy)
-    for a in (90, 30, -30):
-        c.saveState(); c.rotate(a)
-        c.rect(-w / 2, -r, w, r * 2, stroke=0, fill=1)
-        c.restoreState()
-    c.restoreState()
-
-
-def circle_crop(path, d):
-    """Round crop with a soft edge -- a hard circle on a flat red ground shows
-    its stair-steps on a TV at 10 feet."""
-    im = Image.open(path).convert("RGB")
-    side = min(im.size)
-    im = im.crop(((im.width - side) // 2, (im.height - side) // 2,
-                  (im.width - side) // 2 + side, (im.height - side) // 2 + side))
-    im = im.resize((d * 4, d * 4), Image.LANCZOS)
-    mask = Image.new("L", (d * 4, d * 4), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, d * 4 - 1, d * 4 - 1), fill=255)
-    out = Image.new("RGBA", (d * 4, d * 4), (0, 0, 0, 0))
-    out.paste(im, (0, 0), mask)
-    return out.resize((d, d), Image.LANCZOS)
-
-
-def place(c, img, cx, cy, w):
+def place(c, img, x, y, h):
     im = ImageReader(img)
     iw, ih = im.getSize()
-    h = w * ih / iw
-    c.drawImage(im, cx - w / 2, cy - h / 2, w, h, mask="auto")
-    return h
+    w = h * iw / ih
+    c.drawImage(im, x, y, w, h, mask="auto")
+    return w
 
 
-def qr_image(url):
+def qr_block(c, x, y, side, pad):
     q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M,
                       box_size=10, border=0)
-    q.add_data(url); q.make(fit=True)
-    return q.make_image(fill_color="black", back_color="white").convert("RGB")
+    q.add_data(APP_URL); q.make(fit=True)
+    img = q.make_image(fill_color="black", back_color="white").convert("RGB")
+    c.setFillColor(WHITE)
+    c.roundRect(x - pad, y - pad, side + pad * 2, side + pad * 2,
+                pad * 0.7, stroke=0, fill=1)
+    c.drawImage(ImageReader(img), x, y, side, side)
+
+
+# ---------------------------------------------------------------- the receipt
+def receipt(c, x, y, w, d, rot=-2.4):
+    """The card, drawn in its own rotated frame. Internals scale off `w`, so
+    the same drawing serves a 670pt card on the TV and a 440pt one at 1:1.
+
+    The tear is cut by painting ground-coloured triangles over the bottom edge
+    rather than building the outline as a path -- the ground is flat, so the
+    cheap way is indistinguishable and survives the rotation."""
+    u = w / 670.0
+    h = 780 * u
+    c.saveState()
+    c.translate(x, y); c.rotate(rot)
+
+    c.setFillColor(CREAM); c.rect(0, 0, w, h, stroke=0, fill=1)
+
+    pad = 56 * u
+    cxx = w / 2.0
+    rx = w - pad
+
+    tracked_centered(c, "SQUARE PEG PIZZERIA", "B", 26 * u, cxx, h - 80 * u, 3 * u, PAPER_INK)
+    tracked_centered(c, "MEMBER CHECK  ·  %s" % d["month"], "M", 19 * u,
+                     cxx, h - 112 * u, 2.4 * u, PAPER_MID)
+    dashed(c, pad, rx, h - 144 * u, PAPER_MID, 1.4 * u, 5 * u)
+
+    left(c, "Your table", "R", 30 * u, pad, h - 210 * u, PAPER_INK)
+    right(c, "%d.00" % d["spend"], "R", 30 * u, rx, h - 210 * u, PAPER_INK)
+
+    left(c, "Member reward", "R", 30 * u, pad, h - 268 * u, RED)
+    right(c, "−%d.00" % d["save"], "R", 30 * u, rx, h - 268 * u, RED)
+
+    c.setFillColor(PAPER_INK)
+    c.rect(pad, h - 302 * u, rx - pad, 2 * u, stroke=0, fill=1)
+    c.rect(pad, h - 308 * u, rx - pad, 2 * u, stroke=0, fill=1)
+
+    left(c, "YOU PAY", "B", 40 * u, pad, h - 370 * u, PAPER_INK)
+    right(c, "%d.00" % d["pay"], "B", 40 * u, rx, h - 370 * u, PAPER_INK)
+
+    dashed(c, pad, rx, h - 418 * u, PAPER_MID, 1.4 * u, 5 * u)
+
+    tracked_centered(c, d["days"] + "  ·  DINE IN", "B", 22 * u,
+                     cxx, h - 468 * u, 2.6 * u, PAPER_INK)
+    centered(c, "One use per member", "R", 21 * u, cxx, h - 502 * u, PAPER_MID)
+    centered(c, "Not valid with other offers", "R", 21 * u, cxx, h - 530 * u, PAPER_MID)
+    centered(c, "Tax & gratuity not included", "R", 21 * u, cxx, h - 558 * u, PAPER_MID)
+
+    dashed(c, pad, rx, h - 596 * u, PAPER_MID, 1.4 * u, 5 * u)
+    tracked_centered(c, "VALID THRU %s" % d["thru"], "B", 25 * u,
+                     cxx, h - 644 * u, 3 * u, PAPER_INK)
+
+    # the tear
+    tooth = 26 * u
+    depth = 22 * u
+    c.setFillColor(INK)
+    n = int(w / tooth) + 2
+    for i in range(n):
+        p = c.beginPath()
+        p.moveTo(i * tooth, 0)
+        p.lineTo(i * tooth + tooth / 2.0, depth)
+        p.lineTo((i + 1) * tooth, 0)
+        p.close(); c.drawPath(p, stroke=0, fill=1)
+
+    c.restoreState()
 
 
 # ---------------------------------------------------------------- the layouts
 def draw(path, W, H, d):
     c = canvas.Canvas(str(path), pagesize=(W, H))
-    c.setFillColor(RED); c.rect(0, 0, W, H, stroke=0, fill=1)
     square = W / float(H) < 1.4
-    s = H / 1080.0 if not square else H / 1080.0
+    s = H / 1080.0
 
-    pizza = Image.open(IMG / "pizza-cutout.webp")
-    wings = circle_crop(IMG / "sp-wings.webp", 900)
+    c.setFillColor(INK); c.rect(0, 0, W, H, stroke=0, fill=1)
+    c.setStrokeColor(INK_2); c.setLineWidth(2 * s)
+    c.rect(26 * s, 26 * s, W - 52 * s, H - 52 * s, stroke=1, fill=0)
+
+    offer = "$%d OFF" % d["save"]
 
     if not square:
         # ---------- wide: TV and Facebook ---------------------------------
-        m = 70 * s                                   # side margin
-        # top line
-        ty = H - 56 * s
-        left(c, "Square Peg — Loyalty Members Only", "M", 30 * s, m, ty - 10 * s, CREAM)
-        lw = pdfmetrics.stringWidth("Square Peg — Loyalty Members Only", "M", 30 * s)
-        rw = pdfmetrics.stringWidth(d["expires"], "M", 30 * s)
-        left(c, d["expires"], "M", 30 * s, W - m - rw, ty - 10 * s, CREAM)
-        rule(c, m + lw + 30 * s, W - m - rw - 50 * s, ty, CREAM, 1.6 * s)
+        receipt(c, 150 * s, 160 * s, 640 * s, d)
 
-        asterisk(c, m + 90 * s, H - 330 * s, 120 * s, 56 * s, RED_D)
+        x = 940 * s
+        col = W - x - 110 * s
 
-        # Food, right. The cluster sits low enough that the starburst's top
-        # spike clears the rule at the head of the slide -- at its first size
-        # a point of it covered the E of "Expires".
-        starburst(c, W - 340 * s, H - 340 * s, 262 * s, 148 * s, 11, GOLD, 0.18)
-        place(c, pizza, W - 405 * s, H - 348 * s, 500 * s)
-        place(c, wings, W - 205 * s, 400 * s, 320 * s)
-        c.setStrokeColor(CREAM); c.setLineWidth(5 * s)
-        c.circle(W - 205 * s, 400 * s, 162 * s, stroke=1, fill=0)
+        lw = place(c, SP_LOGO, x, H - 118 * s, 58 * s)
+        tracked(c, d["month"], "B", 24 * s, x + lw + 34 * s, H - 98 * s, 4.6 * s, RED)
 
-        x = m + 95 * s
-        col = (W - 620 * s) - x                      # clear of the food column
+        tracked(c, "YOUR MEMBER REWARD", "B", 26 * s, x, H - 216 * s, 4.4 * s, MUTED)
 
-        tracked(c, d["days"], "B", 36 * s, x, H - 230 * s, 7 * s, CREAM)
+        sz, tr = fit(offer, "D", min(col, 700 * s), 230 * s)
+        tracked(c, offer, "D", sz, x, H - 450 * s, tr, CREAM)
 
-        sz, tr = fit("SPEND $%s" % d["spend"], "D", min(col, 980 * s), 205 * s)
-        tracked(c, "SPEND $%s" % d["spend"], "D", sz, x, H - 430 * s, tr, CREAM)
+        left(c, "when you spend $%d" % d["spend"], "S", 44 * s, x, H - 512 * s, CREAM)
 
-        sz2, tr2 = fit("GET $%s OFF" % d["save"], "D", min(col + 60 * s, 1040 * s), 240 * s)
-        tracked(c, "GET $%s OFF" % d["save"], "D", sz2, x, H - 660 * s, tr2, GOLD)
+        c.setFillColor(RED); c.rect(x, H - 566 * s, 120 * s, 5 * s, stroke=0, fill=1)
 
-        # fine print
-        fy = H - 745 * s
-        lead = "All Loyalty Promos:"
-        left(c, lead, "S", 27 * s, x, fy, CREAM)
-        left(c, " Dine-in only. Not valid with any other offers. Tax and gratuity not included.",
-             "R", 27 * s, x + pdfmetrics.stringWidth(lead, "S", 27 * s), fy, CREAM)
+        left(c, "%s. Dine in. Rewards members only."
+             % d["days"].title().replace(" – ", " to "),
+             "R", 27 * s, x, H - 622 * s, MUTED)
+        tracked(c, d["ends"], "B", 30 * s, x, H - 676 * s, 4 * s, RED)
 
-        # sign-up + QR, bottom centre-left
-        qd = 180 * s
-        qx, qy = x + 540 * s, 105 * s
-        c.setFillColor(WHITE)
-        c.rect(qx - 10 * s, qy - 10 * s, qd + 20 * s, qd + 20 * s, stroke=0, fill=1)
-        c.drawImage(ImageReader(qr_image(APP_URL)), qx, qy, qd, qd)
+        side, pad = 172 * s, 18 * s
+        qx, qy = x, 150 * s
+        qr_block(c, qx, qy, side, pad)
 
-        ay = qy + qd - 42 * s
-        aw = pdfmetrics.stringWidth("NOT A LOYALTY MEMBER YET?", "B", 42 * s)
-        left(c, "NOT A LOYALTY MEMBER YET?", "B", 42 * s, qx - 36 * s - aw, ay, CREAM)
-        bw = pdfmetrics.stringWidth("Sign up — it’s free and unlocks these deals.", "S", 30 * s)
-        left(c, "Sign up — it’s free and unlocks these deals.", "S", 30 * s,
-             qx - 36 * s - bw, ay - 46 * s, CREAM)
-
-        sx = qx + qd + 34 * s
-        for i, line in enumerate(["Scan to", "Download &", "Start Saving!"]):
-            left(c, line, "S", 38 * s, sx, qy + qd - 44 * s - i * 46 * s, CREAM)
-
-        # bottom line
-        by = 62 * s
-        tail = "Dine in %s. One use per loyalty member." % d["days"].title().replace(" – ", "–")
-        left(c, tail, "R", 26 * s, m, by - 9 * s, CREAM)
-        tw = pdfmetrics.stringWidth(tail, "R", 26 * s)
-        rule(c, m + tw + 28 * s, W - m, by, CREAM, 1.6 * s)
+        tx = qx + side + pad + 46 * s
+        left(c, "NOT A MEMBER YET?", "B", 38 * s, tx, qy + side - 36 * s, CREAM)
+        left(c, "Scan to get the app. It’s free, and it’s", "R", 26 * s,
+             tx, qy + side - 84 * s, MUTED)
+        left(c, "the only place these rewards live.", "R", 26 * s,
+             tx, qy + side - 118 * s, MUTED)
 
     else:
         # ---------- square: Instagram -------------------------------------
-        # Not the wide layout scaled down. At 1:1 the food has to sit between
-        # the headline and the sign-up block, and there is only about 300pt of
-        # it -- so the starburst is smaller and turned a half-point (rot pi/22)
-        # to put a valley at the top instead of a spike, because a spike there
-        # ran straight up through the $ of the offer line.
-        m = 64 * s
-        cx = W / 2.0
+        # The receipt cannot sit beside a full offer column at 1:1, so the
+        # offer stacks above it and the receipt and the sign-up share the
+        # bottom half.
+        x = 86 * s
+        lw = place(c, SP_LOGO, x, H - 108 * s, 52 * s)
+        tracked(c, d["month"], "B", 22 * s, x + lw + 30 * s, H - 90 * s, 4.4 * s, RED)
 
-        head = "LOYALTY MEMBERS ONLY  \u00b7  %s" % d["expires"].upper()
-        hw = pdfmetrics.stringWidth(head, "B", 26 * s)
-        centered(c, head, "B", 26 * s, cx, H - 66 * s, CREAM)
-        rule(c, m, cx - hw / 2 - 24 * s, H - 57 * s, CREAM, 1.6 * s)
-        rule(c, cx + hw / 2 + 24 * s, W - m, H - 57 * s, CREAM, 1.6 * s)
+        tracked(c, "YOUR MEMBER REWARD", "B", 24 * s, x, H - 190 * s, 4.2 * s, MUTED)
 
-        asterisk(c, m + 30 * s, H - 250 * s, 80 * s, 37 * s, RED_D)
+        sz, tr = fit(offer, "D", W - 2 * x, 170 * s)
+        tracked(c, offer, "D", sz, x, H - 352 * s, tr, CREAM)
+        left(c, "when you spend $%d" % d["spend"], "S", 38 * s, x, H - 406 * s, CREAM)
 
-        t0 = d["days"]
-        tracked(c, t0, "B", 31 * s,
-                cx - tracked_w(t0, "B", 31 * s, 6 * s) / 2, H - 120 * s, 6 * s, CREAM)
+        c.setFillColor(RED); c.rect(x, H - 450 * s, 110 * s, 5 * s, stroke=0, fill=1)
+        left(c, "%s · Dine in · Rewards members only"
+             % d["days"].title().replace(" – ", " to "),
+             "R", 24 * s, x, H - 498 * s, MUTED)
+        tracked(c, d["ends"], "B", 27 * s, x, H - 546 * s, 3.6 * s, RED)
 
-        col = W - 2 * m - 20 * s
-        t1 = "SPEND $%s" % d["spend"]
-        sz, tr = fit(t1, "D", col * 0.84, 150 * s)
-        tracked(c, t1, "D", sz, cx - tracked_w(t1, "D", sz, tr) / 2, H - 290 * s, tr, CREAM)
+        # 380, not 430: at 430 the card is 500pt tall and its top edge --
+        # lifted further by the rotation -- covered the ENDS line above it.
+        receipt(c, 96 * s, 56 * s, 380 * s, d)
 
-        t2 = "GET $%s OFF" % d["save"]
-        sz2, tr2 = fit(t2, "D", col, 178 * s)
-        tracked(c, t2, "D", sz2, cx - tracked_w(t2, "D", sz2, tr2) / 2, H - 495 * s, tr2, GOLD)
+        side, pad = 150 * s, 16 * s
+        qx, qy = 600 * s, 268 * s
+        qr_block(c, qx, qy, side, pad)
 
-        starburst(c, cx - 5 * s, 385 * s, 175 * s, 99 * s, 11, GOLD, pi / 22)
-        place(c, pizza, cx - 5 * s, 385 * s, 390 * s)
-        place(c, wings, W - 140 * s, 350 * s, 196 * s)
-        c.setStrokeColor(CREAM); c.setLineWidth(4 * s)
-        c.circle(W - 140 * s, 350 * s, 99 * s, stroke=1, fill=0)
+        left(c, "NOT A MEMBER YET?", "B", 30 * s, qx, qy - 54 * s, CREAM)
+        left(c, "Scan to get the app. It’s free,", "R", 22 * s, qx, qy - 90 * s, MUTED)
+        left(c, "and it’s the only place these", "R", 22 * s, qx, qy - 118 * s, MUTED)
+        left(c, "rewards live.", "R", 22 * s, qx, qy - 146 * s, MUTED)
 
-        centered(c, "Dine-in only. Not valid with any other offers.", "R", 23 * s,
-                 cx, 210 * s, CREAM)
-        centered(c, "Tax and gratuity not included. One use per loyalty member.", "R", 23 * s,
-                 cx, 180 * s, CREAM)
-
-        qd = 120 * s
-        qx, qy = m, 40 * s
-        c.setFillColor(WHITE)
-        c.rect(qx - 8 * s, qy - 8 * s, qd + 16 * s, qd + 16 * s, stroke=0, fill=1)
-        c.drawImage(ImageReader(qr_image(APP_URL)), qx, qy, qd, qd)
-
-        sx = qx + qd + 26 * s
-        left(c, "NOT A MEMBER YET?", "B", 33 * s, sx, 140 * s, CREAM)
-        left(c, "Scan to download the app \u2014 it\u2019s", "R", 24 * s, sx, 106 * s, CREAM)
-        left(c, "free and unlocks these deals.", "R", 24 * s, sx, 76 * s, CREAM)
-
-    c.setTitle("Square Peg — $%s off $%s, %s" % (d["save"], d["spend"], d["month"]))
+    c.setTitle("Square Peg — $%d off $%d, %s" % (d["save"], d["spend"], d["month_title"]))
     c.showPage(); c.save()
 
 
@@ -325,7 +320,8 @@ def main():
     on = sys.argv[1] if len(sys.argv) > 1 else dt.date.today().isoformat()
     d = parse(pick(on))
     OUT.mkdir(parents=True, exist_ok=True)
-    print("%s: $%s off $%s, %s" % (d["month"], d["save"], d["spend"], d["expires"]))
+    print("%s: $%d off $%d, pay %d, %s"
+          % (d["month_title"], d["save"], d["spend"], d["pay"], d["ends"].title()))
     for name, W, H in SIZES:
         stem = OUT / ("SquarePeg-Loyalty-%s-%s-%dx%d" % (d["stem"], name, W, H))
         draw(str(stem) + ".pdf", W, H, d)
