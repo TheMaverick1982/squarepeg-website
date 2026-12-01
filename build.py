@@ -4431,6 +4431,19 @@ T["lto"] = """{#
   </div>
 </section>
 
+{# December's whole story is that customers wrote the menu, and the page said
+   so in the blurb without giving anyone a way to act on it. Any month whose
+   items came from Labs sets labs=True and gets this band. #}
+{% if m.labs %}
+<section class="section section--paper lto-labs">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Square Peg Labs</span><h2>Next month&rsquo;s could be yours.</h2></div>
+    <p class="prose">Build a pizza, a sandwich, a dessert or a drink out of our actual ingredients. We read every one. If we pick yours it goes on the menu at all ten restaurants &mdash; and you come in and eat that dish on us.</p>
+    <div class="btn-row"><a class="btn" href="{{ u('/play/labs/') }}" data-track="labs_click" data-src="lto">Build yours</a></div>
+  </div>
+</section>
+{% endif %}
+
 <section class="section lto-cta">
   <div class="wrap">
     <h2>Gone on the <em>{{ m.ends[-2:]|int }}{{ 'st' if m.ends[-2:]|int in [1,21,31] else 'nd' if m.ends[-2:]|int in [2,22] else 'rd' if m.ends[-2:]|int in [3,23] else 'th' }}</em>.</h2>
@@ -5032,7 +5045,14 @@ def main():
                   "pairing", {}, graph(breadcrumbs([("Home", "/"), ("Pairing guide", "/pairing/")])),
                   "pie-spicy-margherita", "pie-spicy-margherita"))
     pages.append(("/monthly-specials/", f"{LTO['month']} Specials | Square Peg Pizzeria",
-                  f"Square Peg Pizzeria's {LTO['month']} {LTO['year']} limited-time menu: new pizzas, starters, dessert and seasonal cocktails. Order online or dine in at ten locations.",
+                  # Built from the month's actual sections. The old line promised
+                  # "pizzas, starters, dessert and cocktails" every month, which
+                  # was wrong as soon as a month ran no starters -- December does
+                  # a sandwich, two pizzas and a dessert and no starter at all.
+                  f"Square Peg Pizzeria's {LTO['month']} {LTO['year']} limited-time menu: "
+                  + ", ".join(t.lower() for t, _ in LTO["sections"])
+                  + (" and seasonal cocktails" if LTO.get("cocktails") else "")
+                  + ". Order online or dine in at ten locations.",
                   "lto", dict(lto=LTO, ltos=LTO_MONTHS),
                   graph(breadcrumbs([("Home", "/"), ("Monthly specials", "/monthly-specials/")])),
                   LTO["hero"], LTO["hero"]))

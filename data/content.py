@@ -4,6 +4,7 @@ Everything the site says lives here. Edit this file, run `python3 build.py`, red
 """
 
 import os
+from pathlib import Path as _Path
 
 # ------------------------------------------------------------------ TOAST GO-LIVE SWITCH
 # Today Toast serves ordering and menus on the main domain (squarepegpizzeria.com/order/...).
@@ -1860,6 +1861,58 @@ LTO_MONTHS = [
              "glass with whipped cream and a sprinkle of salt."),
         ],
     },
+    # December: every item came in from a customer through Square Peg Labs, so
+    # each description carries its designer. The dessert is the one thing that
+    # differs by market -- Connecticut runs the cake pops, Delray the Oreos --
+    # so both are listed with the market named, rather than splitting the page.
+    {
+        "month": "December",
+        "year": "2026",
+        "starts": "2026-12-01",
+        "ends": "2026-12-31",
+        # A frame from the promo video rather than a plate: the hero runs
+        # full-bleed behind the headline, where a tight crop of crust and
+        # cheese reads better at that size than a whole pie on a table.
+        "hero": "lto-december-hero",
+        # Turns on the Labs band at the foot of the month.
+        "labs": True,
+        "blurb": "Every one of these was designed by a Square Peg customer through "
+                 "Square Peg Labs \u2014 the names are theirs too. Here until the "
+                 "31st, then they\u2019re gone.",
+        "sections": [
+            ("Sandwich", [
+                ("The Sweet Bird", "$16", "lto-sweet-bird",
+                 "Roasted chicken, fresh mozzarella, romaine, red and caramelized "
+                 "onions and roasted red peppers with hot honey, on a 10-inch roll. "
+                 "Designed by Brian H. from our Bolton location."),
+            ]),
+            ("Signature brick oven pizza", [
+                ("Rudolph the Red-Nosed Pizza", "$16 small \u00b7 $26 large", "lto-rudolph",
+                 "Red sauce, mozzarella, pepperoni and hot cherry peppers. "
+                 "Designed by Alan D."),
+                ("Prosciutto Problems", "$18 small \u00b7 $28 large", "lto-prosciutto-problems",
+                 "Parm cream sauce, fresh mozzarella, prosciutto, caramelized onions, "
+                 "hot cherry peppers and fresh basil. The problem is wanting to eat "
+                 "the whole thing yourself. Designed by Sara S. from our Glastonbury "
+                 "location."),
+            ]),
+            ("Dessert", [
+                ("Popping Good Cake Pops", "$5", None,
+                 "Chocolate, strawberry, carrot, red velvet or peanut butter. "
+                 "As good as they look, and small enough to order a few. "
+                 "At our Connecticut restaurants."),
+                ("Deep Fried Oreos", "$12", None,
+                 "Five sandwich cookies deep fried and dusted with powdered sugar, "
+                 "then chocolate sauce and a scoop of vanilla ice cream. "
+                 "At Delray Beach."),
+            ]),
+        ],
+        "cocktails": [
+            ("Sleigh Bell Splash", "$9",
+             "Malibu rum and cranberry juice with a lime garnish, in a sugar-rimmed "
+             "glass. Designed by Hannah C. from our Plainville location."),
+        ],
+    },
 ]
 
 # The month that is live today. Drives the page title, the meta description,
@@ -1877,11 +1930,18 @@ for _m in LTO_MONTHS:
 for _a, _b in zip(LTO_MONTHS, LTO_MONTHS[1:]):
     assert _a["ends"] < _b["starts"], (
         f"{_a['month']} ends {_a['ends']} but {_b['month']} starts {_b['starts']}")
-# Every photo an item names has to exist, or the page ships a broken image.
+# Every photo a month names has to exist on disk, or the page ships a broken
+# image. This used to assert the hero was one of the month's item photos, which
+# is a proxy for the real property and too strict: December's hero is a frame
+# from the promo video, not one of its five dishes. Checking the files directly
+# is both looser where it should be and stricter where it matters -- an item
+# photo with a typo in its slug now fails the build too.
+_IMG_SRC = _Path(__file__).resolve().parent.parent / "assets" / "img-src"
 for _m in LTO_MONTHS:
     _pics = [p for _, _items in _m["sections"] for _, _, p, _ in _items if p]
-    assert _m["hero"] in _pics, (
-        f"{_m['month']}: hero {_m['hero']!r} is not one of that month's photos")
+    for _p in _pics + [_m["hero"]]:
+        assert any((_IMG_SRC / f"{_p}.{_x}").exists() for _x in ("webp", "jpg", "jpeg", "png")), (
+            f"{_m['month']}: no image file in assets/img-src for {_p!r}")
 
 
 # ===========================================================================
