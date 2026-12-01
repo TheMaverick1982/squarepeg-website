@@ -149,9 +149,12 @@ def qr_block(c, url, x, y, side, pad):
     c.drawImage(ImageReader(img), x, y, side, side)
 
 
-BODY = ("It’s PJ Day for the Kids. Every dollar goes to Connecticut "
-        "Children’s Center for Cancer & Blood Disorders, where around 120 "
-        "Connecticut kids are diagnosed with cancer every year.")
+# Not "every dollar goes to" -- that reads as a cut of the food bill, and we
+# are not giving one. Guests donate; the money never passes through us.
+BODY = ("It’s PJ Day for the Kids. Donate if you’d like to, and it goes "
+        "straight to Connecticut Children’s Center for Cancer & Blood "
+        "Disorders — around 120 Connecticut kids are diagnosed with cancer "
+        "there every year.")
 
 
 def draw(path, W, H, url):

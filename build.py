@@ -1691,9 +1691,9 @@ T["pjday"] = """
     <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ u('/') }}">Home</a><span aria-hidden="true">/</span><span>PJ Day</span></nav>
     <span class="eyebrow">{{ pj.long }} &middot; nine Connecticut restaurants</span>
     <h1>Wear your pajamas<br>to dinner</h1>
-    <p class="lede">It is PJ Day for the Kids. Our staff will be working in theirs, and we would like you to turn up in yours. Every dollar raised goes to {{ pj.charity }} {{ pj.fund }}.</p>
+    <p class="lede">It is PJ Day for the Kids. Our staff will be working in theirs, and we would like you to turn up in yours. If you want to give, the code is up on our screens all day and it goes straight to {{ pj.charity }} {{ pj.fund }}.</p>
     <div class="btn-row">
-      <a class="btn" href="{{ pj.donate }}" rel="noopener"{{ ext|safe }} data-track="pjday_donate" data-src="hero">Donate to our team</a>
+      <a class="btn" href="{{ pj.donate }}" rel="noopener"{{ ext|safe }} data-track="pjday_donate" data-src="hero">Donate to CT Children’s</a>
       <a class="btn btn--ghost" href="{{ u('/locations/') }}">{{ icons.pin|safe }}Find a table</a>
     </div>
   </div>
@@ -1701,10 +1701,10 @@ T["pjday"] = """
 
 <section class="section section--paper">
   <div class="wrap">
-    <div class="section-head"><span class="eyebrow">What happens on the day</span><h2>Pajamas, pizza, and a QR code on the table.</h2></div>
+    <div class="section-head"><span class="eyebrow">What happens on the day</span><h2>Pajamas, pizza, and a code on the screen.</h2></div>
     <div class="dn-grid dn-grid--three">
       <article class="dn-card"><h3>Come as you are</h3><p>Pajamas, robe, slippers, the lot. Our whole team is in theirs from open to close, so you will not be the only one.</p></article>
-      <article class="dn-card"><h3>Scan if you would like to</h3><p>There is a code on every table that goes straight to our fundraising page. A dollar is a real donation. So is twenty.</p></article>
+      <article class="dn-card"><h3>Scan if you would like to</h3><p>The code is on our screens all day and goes straight to our fundraising page. A dollar is a real donation. So is twenty.</p></article>
       <article class="dn-card"><h3>Or just come and eat</h3><p>Nobody will chase you for money. Turning up in pajamas and filling the room is its own kind of help.</p></article>
     </div>
   </div>
@@ -1714,8 +1714,8 @@ T["pjday"] = """
   <div class="wrap">
     <div class="section-head"><span class="eyebrow">Where the money goes</span><h2>{{ pj.charity }} {{ pj.fund }}.</h2></div>
     <p class="prose">{{ pj.kids_a_year|capitalize }} Connecticut children are diagnosed with cancer every year, and that centre is where most of them are treated. PJ Day has raised {{ pj.raised }} for it.</p>
-    <p class="prose" style="margin-top:14px">We are not handling your money. Donations go to {{ pj.charity }} Foundation directly through our team page, and they are tax deductible.</p>
-    <div class="btn-row"><a class="btn" href="{{ pj.donate }}" rel="noopener"{{ ext|safe }} data-track="pjday_donate" data-src="body">Donate to our team</a></div>
+    <p class="prose" style="margin-top:14px">To be clear about what this is: we are not donating a share of the bill, and we never hold your money. Guests who want to give do so directly to {{ pj.charity }} Foundation through our team page, and those donations are tax deductible.</p>
+    <div class="btn-row" style="margin-top:28px"><a class="btn" href="{{ pj.donate }}" rel="noopener"{{ ext|safe }} data-track="pjday_donate" data-src="body">Donate to CT Children’s</a></div>
   </div>
 </section>
 
@@ -5152,9 +5152,11 @@ def main():
     if TODAY <= PJDAY["ends"]:
         pages.append(("/pj-day/", "PJ Day for the Kids | Square Peg Pizzeria",
                       f"Wear your pajamas to Square Peg on {PJDAY['long']}, 2026. Our "
-                      f"staff will be in theirs, and every dollar goes to Connecticut "
-                      f"Children's Center for Cancer & Blood Disorders. Nine "
-                      f"Connecticut restaurants.",
+                      f"staff will be in theirs. Scan the code on our screens if "
+                      f"you would like to give, and it goes straight to Connecticut "
+                      f"Children's "
+                      f"Center for Cancer & Blood Disorders. Nine Connecticut "
+                      f"restaurants.",
                       "pjday",
                       dict(pj=PJDAY, ct_locs=[l for l in LOCATIONS if l.get("state") == "CT"]),
                       graph(breadcrumbs([("Home", "/"), ("PJ Day", "/pj-day/")])),
