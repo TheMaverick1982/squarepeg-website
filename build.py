@@ -308,6 +308,11 @@ EMAIL_IMAGES = [
     # month's hero on /monthly-specials/ too, so the email and the page open
     # on the same picture.
     ("lto-november", "lto-chicken-vodka", 1000, 560, 0.50),
+    # December's three photographed specials, for the monthly newsletter. The
+    # sources are 4:3 off a phone; 1000x600 is the 500px email column at 2x.
+    ("lto-sweet-bird", "lto-sweet-bird", 1000, 600, 0.50),
+    ("lto-rudolph", "lto-rudolph", 1000, 600, 0.52),
+    ("lto-prosciutto-problems", "lto-prosciutto-problems", 1000, 600, 0.46),
     # Paint & Sip at Shelton, Nov 12. The artwork is Paintbar's and arrives
     # square; it goes into the email square and untouched rather than cropped
     # to a band, which would cost them their headline.
@@ -348,7 +353,20 @@ def build_email_images():
             crop.save(out, "PNG", optimize=True)
         else:
             crop.save(out, "JPEG", quality=78, optimize=True, progressive=True)
-    print(f"  email images: {len(EMAIL_IMAGES)}")
+    # The header wordmark. Deliberately not an EMAIL_IMAGES entry: that path
+    # does convert("RGB"), which flattens this logo's alpha onto black. Como's
+    # own library has a different mark in this slot -- a black square reading
+    # "Be Nice" -- so the newsletter serves the wordmark from here instead,
+    # composited onto the header cell's own #F2F0ED.
+    out = dest / "logo-wordmark.png"
+    if not reuse(out):
+        lg = Image.open(ROOT / "src" / "brand" / "logo-src.png").convert("RGBA")
+        lg.thumbnail((480, 480), Image.LANCZOS)
+        card = Image.new("RGB", lg.size, (242, 240, 237))
+        card.paste(lg, (0, 0), lg)
+        card.save(out, "PNG", optimize=True)
+
+    print(f"  email images: {len(EMAIL_IMAGES) + 1}")
 
 def build_brand():
     dest = OUT / "img"
