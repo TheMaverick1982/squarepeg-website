@@ -4409,9 +4409,10 @@ T["lto"] = """{#
 <section class="section {{ 'section--dark on-dark' if loop.index is odd else 'section--paper' }}">
   <div class="wrap">
     <div class="section-head"><span class="eyebrow">{{ m.month }} only</span><h2>{{ title }}</h2></div>
-    <div class="lto-grid{{ ' lto-grid--two' if items|length > 1 else '' }}">{% for name, price, pic, desc in items %}<article class="lto-item{{ ' lto-item--nopic' if not pic }}">
+    <div class="lto-grid{{ ' lto-grid--two' if items|length > 1 else '' }}">{% for name, price, pic, desc, avail in items %}<article class="lto-item{{ ' lto-item--nopic' if not pic }}">
       {% if pic %}<div class="lto-pic">{{ img(pic, name ~ ' at Square Peg Pizzeria', sizes='(min-width:900px) 50vw, 100vw')|safe }}</div>{% endif %}
       <div class="lto-body">
+        {% if avail %}<span class="lto-avail">{{ avail }}</span>{% endif %}
         <h3>{{ name }}</h3>
         <span class="lto-price">{{ price }}</span>
         <p>{{ desc }}</p>

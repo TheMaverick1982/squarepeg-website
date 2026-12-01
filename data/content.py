@@ -1899,12 +1899,12 @@ LTO_MONTHS = [
             ("Dessert", [
                 ("Popping Good Cake Pops", "$5", None,
                  "Chocolate, strawberry, carrot, red velvet or peanut butter. "
-                 "As good as they look, and small enough to order a few. "
-                 "At our Connecticut restaurants."),
+                 "As good as they look, and small enough to order a few.",
+                 "Available at all CT locations"),
                 ("Deep Fried Oreos", "$12", None,
                  "Five sandwich cookies deep fried and dusted with powdered sugar, "
-                 "then chocolate sauce and a scoop of vanilla ice cream. "
-                 "At Delray Beach."),
+                 "then chocolate sauce and a scoop of vanilla ice cream.",
+                 "Available in Delray Beach only"),
             ]),
         ],
         "cocktails": [
@@ -1937,8 +1937,17 @@ for _a, _b in zip(LTO_MONTHS, LTO_MONTHS[1:]):
 # is both looser where it should be and stricter where it matters -- an item
 # photo with a typo in its slug now fails the build too.
 _IMG_SRC = _Path(__file__).resolve().parent.parent / "assets" / "img-src"
+# Items are (name, price, photo, description) and may carry a fifth field: a
+# short availability line rendered above the name. December's two desserts are
+# the only things on the page that differ by market, and burying that at the
+# end of a description made a reader work for it. Everything else is padded to
+# the same length so the template unpacks one shape.
 for _m in LTO_MONTHS:
-    _pics = [p for _, _items in _m["sections"] for _, _, p, _ in _items if p]
+    _m["sections"] = [(_t, [tuple(_i) + (None,) * (5 - len(_i)) for _i in _items])
+                      for _t, _items in _m["sections"]]
+
+for _m in LTO_MONTHS:
+    _pics = [_i[2] for _, _items in _m["sections"] for _i in _items if _i[2]]
     for _p in _pics + [_m["hero"]]:
         assert any((_IMG_SRC / f"{_p}.{_x}").exists() for _x in ("webp", "jpg", "jpeg", "png")), (
             f"{_m['month']}: no image file in assets/img-src for {_p!r}")

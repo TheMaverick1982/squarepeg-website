@@ -1318,6 +1318,10 @@ dialog.sheet::backdrop{background:rgba(10,8,7,.72)}
 /* and top-align the copy, so the two names sit on the same line */
 .lto-grid--two .lto-body{justify-content:flex-start}
 .lto-body{padding:clamp(22px,3vw,32px);display:flex;flex-direction:column;justify-content:center}
+/* Availability label above a dish name. Only December uses it so far, for
+   the two desserts that differ between Connecticut and Delray. */
+.lto-avail{display:block;margin-bottom:10px;font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--flame)}
+.section--paper .lto-avail{color:var(--ember-deep)}
 .lto-body h3{font-family:var(--display);font-weight:800;font-size:clamp(28px,4vw,42px);text-transform:uppercase;line-height:1}
 .lto-price{margin-top:8px;font-weight:800;font-size:20px;color:var(--flame);letter-spacing:.02em}
 .section--paper .lto-price{color:var(--ember-deep)}
