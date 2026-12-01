@@ -1067,6 +1067,35 @@ VETERANS = {
 VETERANS["gone"] = (_dt2.date.fromisoformat(VETERANS["date"])
                     + _dt2.timedelta(days=1)).isoformat()
 
+# ===========================================================================
+# PJ DAY FOR THE KIDS — Connecticut Children's, December 11
+# ===========================================================================
+#
+# Connecticut Children's runs this statewide every year; the second Friday in
+# December is the state-recognised date. We are a registered team, so the
+# donate link must be the TEAM url -- a donation through the foundation's own
+# page still reaches the cause but is not credited to Square Peg.
+#
+# Connecticut only. Delray is a Florida restaurant and this is a Connecticut
+# children's hospital, so the page says nine and names them.
+PJDAY = {
+    "date": "2026-12-11",
+    "long": "Friday, December 11",
+    "short": "December 11",
+    # Brian: off the website after the 11th. The gate empties the page at
+    # midnight; the build-time guard stops emitting it on the next rebuild.
+    "starts": "2026-12-01",
+    "ends": "2026-12-11",
+    "donate": "https://give.connecticutchildrens.org/team/867895",
+    "charity": "Connecticut Children\u2019s",
+    "fund": "Center for Cancer & Blood Disorders",
+    # Both figures are off the foundation's own pages, Dec 2026.
+    "kids_a_year": "around 120",
+    "raised": "more than $5 million since 2011",
+}
+PJDAY["gone"] = (_dt2.date.fromisoformat(PJDAY["ends"])
+                 + _dt2.timedelta(days=1)).isoformat()
+
 EMBEDS = {
     "catering": {"src": "https://connect.squarepegpizzeria.com/public/catering",
                  "title": "Square Peg catering request form", "crop": 196, "mobile": 1230, "desktop": 1210},

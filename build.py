@@ -19,7 +19,7 @@ from PIL import Image
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / "data"))
 from town_pages import TOWN_PAGES  # noqa
-from content import EVENTS_BAND, GAME_DEAL, GAME_DEAL_SLUGS, PARTNERS, HALLOWEEN, HAPPY_HOUR, DEALS, TOAST_ON_SUBDOMAIN, TOAST_SUBDOMAIN, TOAST_MAIN_DOMAIN, TOAST_HOST, TOAST_PATHS, SITE, LOCATIONS, REGIONS, DEAL, POINTS, APP_PERKS, SIGNATURES, REVIEWS, FUNDRAISER_FAQ, FUNDRAISER_NIGHT, CATERING_FAQ, CATERING, TRUCK, TRUCK_FAQ, EVENT_ROUTES, DAYS, SMS_TERMS, DICE, EMBEDS, LARGE_PARTY_FAQ, CONTACT_TOPICS, PIZZA_CLASS, TEAM_NIGHT, GIFT_BOUNCE, CORPORATE_SWITCH, CORPORATE_EVENTS, CORPORATE_EVENTS_FAQ, CORPORATE_GIFTS, CORPORATE_GIFTS_FAQ, ENTERTAINMENT, FRIENDSGIVING, VETERANS, PROMOS, MENU, GAME_DAY, EVENTS, HUSKY_CONTEST, ENT_DATES, LTO, LTO_MONTHS, PAIRING, LINKS, CALC, PIZZA_FAQ, PIZZA_TRIVIA, QUIZ, DATE_NIGHT, LAB_LIVE, TFT  # noqa
+from content import EVENTS_BAND, GAME_DEAL, GAME_DEAL_SLUGS, PARTNERS, HALLOWEEN, HAPPY_HOUR, DEALS, TOAST_ON_SUBDOMAIN, TOAST_SUBDOMAIN, TOAST_MAIN_DOMAIN, TOAST_HOST, TOAST_PATHS, SITE, LOCATIONS, REGIONS, DEAL, POINTS, APP_PERKS, SIGNATURES, REVIEWS, FUNDRAISER_FAQ, FUNDRAISER_NIGHT, CATERING_FAQ, CATERING, TRUCK, TRUCK_FAQ, EVENT_ROUTES, DAYS, SMS_TERMS, DICE, EMBEDS, LARGE_PARTY_FAQ, CONTACT_TOPICS, PIZZA_CLASS, TEAM_NIGHT, GIFT_BOUNCE, CORPORATE_SWITCH, CORPORATE_EVENTS, CORPORATE_EVENTS_FAQ, CORPORATE_GIFTS, CORPORATE_GIFTS_FAQ, ENTERTAINMENT, FRIENDSGIVING, VETERANS, PJDAY, PROMOS, MENU, GAME_DAY, EVENTS, HUSKY_CONTEST, ENT_DATES, LTO, LTO_MONTHS, PAIRING, LINKS, CALC, PIZZA_FAQ, PIZZA_TRIVIA, QUIZ, DATE_NIGHT, LAB_LIVE, TFT  # noqa
 from play import CONFESSIONS, DEBATES, LAB, PLAY, WHEELS  # noqa: E402
 from labs import BUILDERS, HUB as LAB_HUB, spec as lab_spec  # noqa: E402
 
@@ -1681,6 +1681,70 @@ T["golden_pie"] = """
   </div>
 </section>
 """
+
+T["pjday"] = """
+<div data-season-from="{{ pj.starts }}" data-season-to="{{ pj.ends }}"{{ ' hidden' if today < pj.starts or today > pj.ends }}>
+
+<section class="page-head on-dark">
+  {{ img('friends-holiday', 'A full table at Square Peg Pizzeria', cls='bg', eager=True)|safe }}
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{{ u('/') }}">Home</a><span aria-hidden="true">/</span><span>PJ Day</span></nav>
+    <span class="eyebrow">{{ pj.long }} &middot; nine Connecticut restaurants</span>
+    <h1>Wear your pajamas<br>to dinner</h1>
+    <p class="lede">It is PJ Day for the Kids. Our staff will be working in theirs, and we would like you to turn up in yours. Every dollar raised goes to {{ pj.charity }} {{ pj.fund }}.</p>
+    <div class="btn-row">
+      <a class="btn" href="{{ pj.donate }}" rel="noopener"{{ ext|safe }} data-track="pjday_donate" data-src="hero">Donate to our team</a>
+      <a class="btn btn--ghost" href="{{ u('/locations/') }}">{{ icons.pin|safe }}Find a table</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--paper">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">What happens on the day</span><h2>Pajamas, pizza, and a QR code on the table.</h2></div>
+    <div class="dn-grid dn-grid--three">
+      <article class="dn-card"><h3>Come as you are</h3><p>Pajamas, robe, slippers, the lot. Our whole team is in theirs from open to close, so you will not be the only one.</p></article>
+      <article class="dn-card"><h3>Scan if you would like to</h3><p>There is a code on every table that goes straight to our fundraising page. A dollar is a real donation. So is twenty.</p></article>
+      <article class="dn-card"><h3>Or just come and eat</h3><p>Nobody will chase you for money. Turning up in pajamas and filling the room is its own kind of help.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--dark on-dark">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Where the money goes</span><h2>{{ pj.charity }} {{ pj.fund }}.</h2></div>
+    <p class="prose">{{ pj.kids_a_year|capitalize }} Connecticut children are diagnosed with cancer every year, and that centre is where most of them are treated. PJ Day has raised {{ pj.raised }} for it.</p>
+    <p class="prose" style="margin-top:14px">We are not handling your money. Donations go to {{ pj.charity }} Foundation directly through our team page, and they are tax deductible.</p>
+    <div class="btn-row"><a class="btn" href="{{ pj.donate }}" rel="noopener"{{ ext|safe }} data-track="pjday_donate" data-src="body">Donate to our team</a></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><span class="eyebrow">Where</span><h2>All nine Connecticut restaurants.</h2></div>
+    <p class="prose">{{ pj.long }}, open to close.</p>
+    <div class="pt-strip">{% for l in ct_locs %}<a class="pt-wordmark" href="{{ u('/locations/' ~ l.slug ~ '/') }}">{{ l.city }}</a>{% endfor %}</div>
+    <p class="note">Our Delray Beach restaurant is sitting this one out &mdash; {{ pj.charity }} is a Connecticut hospital.</p>
+  </div>
+</section>
+
+</div>
+
+{# Between midnight on the 12th and the next rebuild the page still exists,
+   so it says what happened rather than rendering empty. The rebuild removes
+   the page entirely. No ask here -- Brian wanted it off the site, not
+   converted into a standing donation page. #}
+<div data-season-from="{{ pj.gone }}"{{ ' hidden' if today < pj.gone }}>
+<section class="page-head on-dark">
+  {{ img('friends-holiday', 'A full table at Square Peg Pizzeria', cls='bg')|safe }}
+  <div class="wrap">
+    <span class="eyebrow">PJ Day for the Kids</span>
+    <h1>Thank you</h1>
+    <p class="lede">PJ Day was {{ pj.short }}. Thank you to everyone who turned up in their pajamas.</p>
+    <div class="btn-row"><a class="btn" href="{{ u('/') }}">Back to Square Peg</a></div>
+  </div>
+</section>
+</div>"""
 
 T["veterans"] = """{% macro feature(p, a, cap) %}<figure class="feature-photo">{{ img(p, a, sizes='(min-width:960px) 540px, 100vw')|safe }}{% if cap %}<figcaption>{{ cap }}</figcaption>{% endif %}</figure>{% endmacro %}
 <div data-season-to="{{ vd.date }}"{{ ' hidden' if today > vd.date }}>
@@ -5081,6 +5145,20 @@ def main():
                   "golden_pie", {},
                   graph(breadcrumbs([("Home", "/"), ("The Golden Pie", "/golden-pie/")])),
                   "table-spread", "table-spread"))
+    # Off the site the day after. TODAY is stamped at build time and the
+    # nightly hours sync rebuilds, so this stops emitting the page on the 12th.
+    # The client-side gate empties it at midnight in the visitor's own
+    # timezone; this removes it.
+    if TODAY <= PJDAY["ends"]:
+        pages.append(("/pj-day/", "PJ Day for the Kids | Square Peg Pizzeria",
+                      f"Wear your pajamas to Square Peg on {PJDAY['long']}, 2026. Our "
+                      f"staff will be in theirs, and every dollar goes to Connecticut "
+                      f"Children's Center for Cancer & Blood Disorders. Nine "
+                      f"Connecticut restaurants.",
+                      "pjday",
+                      dict(pj=PJDAY, ct_locs=[l for l in LOCATIONS if l.get("state") == "CT"]),
+                      graph(breadcrumbs([("Home", "/"), ("PJ Day", "/pj-day/")])),
+                      "friends-holiday", "friends-holiday"))
     pages.append(("/veterans-day/", "Veterans Day: Free Lunch | Square Peg Pizzeria",
                   f"Thank you for your service. On {VETERANS['long']}, 2026, Square Peg "
                   f"Pizzeria gives veterans and active-duty service members "
@@ -5272,6 +5350,7 @@ def main():
 UNLISTED = {"/thanks/", "/what-you-did/", "/evidence/", "/links/", "/fundraiser-night/",
             "/corporate/", "/gift-card-bonus/", "/kids-pizza-class/",
             "/team-night/", "/friendsgiving/", "/veterans-day/",
+            "/pj-day/",
             # Not ready to go live: the card has to be printed and placed first,
             # and a page promising a hunt that is not running yet is worse than
             # no page. Remove from this set to launch it.

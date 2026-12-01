@@ -902,6 +902,9 @@ dialog.sheet::backdrop{background:rgba(10,8,7,.72)}
 .dn-grid{display:grid;gap:20px;grid-template-columns:1fr;margin-top:6px}
 @media (min-width:760px){.dn-grid{grid-template-columns:1fr 1fr}}
 @media (min-width:1100px){.dn-grid{grid-template-columns:repeat(4,1fr)}}
+/* Three cards in the four-column grid left a column of dead space on the
+   right. PJ Day uses this; Date Night still wants four. */
+@media (min-width:1100px){.dn-grid--three{grid-template-columns:repeat(3,1fr)}}
 .dn-card{background:var(--white);border:1px solid var(--line);border-top:5px solid var(--ember);padding:clamp(18px,2.4vw,26px)}
 .dn-card h3{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(20px,2.5vw,25px);line-height:1.05}
 .dn-card p{margin-top:10px;font-size:16px;line-height:1.55}
