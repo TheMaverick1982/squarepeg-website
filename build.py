@@ -313,6 +313,11 @@ EMAIL_IMAGES = [
     ("lto-sweet-bird", "lto-sweet-bird", 1000, 600, 0.50),
     ("lto-rudolph", "lto-rudolph", 1000, 600, 0.52),
     ("lto-prosciutto-problems", "lto-prosciutto-problems", 1000, 600, 0.46),
+    # Banners for the PJ Day and Golden Pie blasts. Both are drawn rather than
+    # photographed -- see email_banners.py -- and already 1000x500, so these
+    # are straight passes to JPEG.
+    ("pjday", "pjday-email", 1000, 500, 0.50),
+    ("goldenpie", "goldenpie-email", 1000, 500, 0.50),
     # Paint & Sip at Shelton, Nov 12. The artwork is Paintbar's and arrives
     # square; it goes into the email square and untouched rather than cropped
     # to a band, which would cost them their headline.
