@@ -302,7 +302,7 @@ EMAIL_IMAGES = [
     # Bolton welcome blast. The source is a square 600px, so this upscales --
     # acceptable because the email body is 500px wide and the file ships at
     # JPEG 78. Focus is high: the faces and the hands on the slices are in
-    # the top half and a centre crop cuts them off.
+    # the top half and a center crop cuts them off.
     ("friends-sharing", "friends-sharing", 1000, 760, 0.52),
     # November newsletter's limited-time block. The chicken vodka pie is the
     # month's hero on /monthly-specials/ too, so the email and the page open
@@ -1718,7 +1718,7 @@ T["pjday"] = """
 <section class="section section--dark on-dark">
   <div class="wrap">
     <div class="section-head"><span class="eyebrow">Where the money goes</span><h2>{{ pj.charity }} {{ pj.fund }}.</h2></div>
-    <p class="prose">{{ pj.kids_a_year|capitalize }} Connecticut children are diagnosed with cancer every year, and that centre is where most of them are treated. PJ Day has raised {{ pj.raised }} for it.</p>
+    <p class="prose">{{ pj.kids_a_year|capitalize }} Connecticut children are diagnosed with cancer every year, and that center is where most of them are treated. PJ Day has raised {{ pj.raised }} for it.</p>
     <p class="prose" style="margin-top:14px">To be clear about what this is: we are not donating a share of the bill, and we never hold your money. Guests who want to give do so directly to {{ pj.charity }} Foundation through our team page, and those donations are tax deductible.</p>
     <div class="btn-row" style="margin-top:28px"><a class="btn" href="{{ pj.donate }}" rel="noopener"{{ ext|safe }} data-track="pjday_donate" data-src="body">Donate to CT Children’s</a></div>
   </div>
