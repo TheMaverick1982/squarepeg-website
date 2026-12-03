@@ -1653,7 +1653,7 @@ GAME_DEAL_SLUGS = [slug for slug, rows in ENTERTAINMENT.items()
 HAPPY_HOUR = {
     "delray-beach-fl": {
         "tagline": "Why limit happy to an hour?",
-        "hours": [("Every day", "2–6pm"), ("Fri & Sat", "8:30pm–close")],
+        "extra": [("Fri & Sat", "8:30pm–close")],
         "note": "Dine-in only.",
         "starts": "2026-10-05",
         "local": ["Funky Buddha Hop Gun IPA", "3 Sons Citrus Machine (hazy)", "3 Sons Lite Crispy Bois"],
@@ -1694,6 +1694,67 @@ HAPPY_HOUR = {
         ],
     },
 }
+
+# Happy hour is published as 2-6pm, but three restaurants do not open until 4pm
+# on some days, and an offer that starts two hours before the doors is a promise
+# the bar cannot keep. So the window is derived from each location's own opening
+# hours rather than written down: start is whichever is later, 2pm or opening;
+# end is 6pm, or closing if that somehow came first. Opening hours are refreshed
+# nightly from Google, so anything hardcoded here would drift the next time a
+# location changed its hours -- which is exactly how the 2pm claim went stale.
+HH_FROM, HH_TO = "14:00", "18:00"
+
+
+def _hh_clock(hhmm):
+    h, m = int(hhmm[:2]), int(hhmm[3:])
+    return (u"%d:%02d" % (h % 12 or 12, m) if m else u"%d" % (h % 12 or 12),
+            "am" if h < 12 else "pm")
+
+
+def _hh_span(a, b):
+    at, aap = _hh_clock(a)
+    bt, bap = _hh_clock(b)
+    # "2-6pm", not "2pm-6pm" -- the meridiem only repeats when it changes.
+    return u"%s%s\u2013%s%s" % (at, "" if aap == bap else aap, bt, bap)
+
+
+def _hh_days(days, open_days):
+    if len(days) == len(open_days):
+        return "Every day"
+    i = [DAYS.index(d) for d in days]
+    if i == list(range(i[0], i[-1] + 1)) and len(days) > 2:
+        return u"%s\u2013%s" % (days[0], days[-1])     # contiguous in the real week
+    if len(days) == 1:
+        return days[0]
+    if len(days) == 2:
+        return "%s & %s" % tuple(days)                 # also covers Berlin's Mon & Thu
+    return "%s & %s" % (", ".join(days[:-1]), days[-1])
+
+
+def happy_hour_windows(l):
+    """The happy hour windows for one location, as (days label, time) rows.
+
+    Empty for a location with no bar. A location whose HAPPY_HOUR entry carries
+    an "extra" list gets those rows appended -- Delray's late-night window, which
+    is not derivable from opening hours."""
+    if not l.get("bar", True):
+        return []
+    hrs = l.get("hours") or {}
+    per, open_days = {}, []
+    for d in DAYS:
+        v = hrs.get(d)
+        if not v:
+            continue
+        open_days.append(d)
+        start = max(v[0], HH_FROM)
+        # "00:00" is a close after midnight, which is well past 6pm.
+        end = HH_TO if v[1] == "00:00" or v[1] >= HH_TO else v[1]
+        if start < end:
+            per.setdefault((start, end), []).append(d)
+    rows = [(_hh_days(days, open_days), _hh_span(s, e))
+            for (s, e), days in sorted(per.items(), key=lambda kv: DAYS.index(kv[1][0]))]
+    return rows + list(HAPPY_HOUR.get(l["slug"], {}).get("extra", []))
+
 
 # ---------------------------------------------------------------- Halloween
 # The costume contest: the Monday of Halloween week through Halloween itself. In 2026

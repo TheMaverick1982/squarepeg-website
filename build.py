@@ -19,7 +19,7 @@ from PIL import Image
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / "data"))
 from town_pages import TOWN_PAGES  # noqa
-from content import EVENTS_BAND, GAME_DEAL, GAME_DEAL_SLUGS, PARTNERS, HALLOWEEN, HAPPY_HOUR, DEALS, TOAST_ON_SUBDOMAIN, TOAST_SUBDOMAIN, TOAST_MAIN_DOMAIN, TOAST_HOST, TOAST_PATHS, SITE, LOCATIONS, REGIONS, DEAL, POINTS, APP_PERKS, SIGNATURES, REVIEWS, FUNDRAISER_FAQ, FUNDRAISER_NIGHT, CATERING_FAQ, CATERING, TRUCK, TRUCK_FAQ, EVENT_ROUTES, DAYS, SMS_TERMS, DICE, EMBEDS, LARGE_PARTY_FAQ, CONTACT_TOPICS, PIZZA_CLASS, TEAM_NIGHT, GIFT_BOUNCE, CORPORATE_SWITCH, CORPORATE_EVENTS, CORPORATE_EVENTS_FAQ, CORPORATE_GIFTS, CORPORATE_GIFTS_FAQ, ENTERTAINMENT, FRIENDSGIVING, VETERANS, PJDAY, PROMOS, MENU, GAME_DAY, EVENTS, HUSKY_CONTEST, ENT_DATES, LTO, LTO_MONTHS, PAIRING, LINKS, CALC, PIZZA_FAQ, PIZZA_TRIVIA, QUIZ, DATE_NIGHT, LAB_LIVE, TFT  # noqa
+from content import EVENTS_BAND, GAME_DEAL, GAME_DEAL_SLUGS, PARTNERS, HALLOWEEN, HAPPY_HOUR, happy_hour_windows, DEALS, TOAST_ON_SUBDOMAIN, TOAST_SUBDOMAIN, TOAST_MAIN_DOMAIN, TOAST_HOST, TOAST_PATHS, SITE, LOCATIONS, REGIONS, DEAL, POINTS, APP_PERKS, SIGNATURES, REVIEWS, FUNDRAISER_FAQ, FUNDRAISER_NIGHT, CATERING_FAQ, CATERING, TRUCK, TRUCK_FAQ, EVENT_ROUTES, DAYS, SMS_TERMS, DICE, EMBEDS, LARGE_PARTY_FAQ, CONTACT_TOPICS, PIZZA_CLASS, TEAM_NIGHT, GIFT_BOUNCE, CORPORATE_SWITCH, CORPORATE_EVENTS, CORPORATE_EVENTS_FAQ, CORPORATE_GIFTS, CORPORATE_GIFTS_FAQ, ENTERTAINMENT, FRIENDSGIVING, VETERANS, PJDAY, PROMOS, MENU, GAME_DAY, EVENTS, HUSKY_CONTEST, ENT_DATES, LTO, LTO_MONTHS, PAIRING, LINKS, CALC, PIZZA_FAQ, PIZZA_TRIVIA, QUIZ, DATE_NIGHT, LAB_LIVE, TFT  # noqa
 from play import CONFESSIONS, DEBATES, LAB, PLAY, WHEELS  # noqa: E402
 from labs import BUILDERS, HUB as LAB_HUB, spec as lab_spec  # noqa: E402
 
@@ -830,7 +830,7 @@ CAUGHT_SHOTS = [
     ("sp-wings", "Exhibit B", "Garlic parm wings",
      "You told someone you were “just grabbing a salad.” The plate tells a different story."),
     ("sp-drinks", "Exhibit C", "Two o'clock",
-     "Happy hour runs 2–6pm, every day. We are not saying the timing is related. We are showing it."),
+     "Happy hour starts at 2pm most days. We are not saying the timing is related. We are showing it."),
 ]
 
 # ---------------------------------------------------------------------------
@@ -1360,8 +1360,8 @@ T["location"] = """
 
 {% if l.get('bar', True) %}<aside class="hh-bar" aria-label="Happy hour at Square Peg {{ l.short or l.name }}"><div class="wrap">
   <span class="hh-tag">Happy hour</span>
-  {% if hh %}<p>{% for days, time in hh.hours %}<b>{{ days }}, {{ time }}</b>{% if not loop.last %} &middot; {% endif %}{% endfor %} <a href="#happy-hour">See the menu &rarr;</a></p>
-  {% else %}<p><b>{{ promos.happy_hour.days }}, {{ promos.happy_hour.time }}</b> <span>at the bar in {{ l.city }}. Ask your bartender what’s running.</span></p>{% endif %}
+  <p>{% for days, time in hh_when %}<b>{{ days }}, {{ time }}</b>{% if not loop.last %} &middot; {% endif %}{% endfor %}
+  {% if hh %}<a href="#happy-hour">See the menu &rarr;</a>{% else %}<span>at the bar in {{ l.city }}. Ask your bartender what’s running.</span>{% endif %}</p>
 </div></aside>{% endif %}
 {% if l.sunday_ticket %}<section class="st-strip" aria-label="NFL Sunday Ticket at Square Peg {{ l.short or l.name }}" data-season-from="{{ gd.season_from }}" data-season-to="{{ gd.season_to }}" hidden>
   <div class="wrap">
@@ -3589,7 +3589,7 @@ T["datenight"] = """
     <div class="section-head"><span class="eyebrow">Worth timing</span><h2>Nights that are already good</h2></div>
     <div class="dn-grid">
       {% for d, name, price, note in promos.daily %}<article class="dn-card dn-card--deal"><span class="eyebrow">{{ d }}</span><h3>{{ name }}</h3><b class="dn-price">{{ price }}</b><p>{{ note }}</p></article>{% endfor %}
-      <article class="dn-card dn-card--deal"><span class="eyebrow">{{ promos.happy_hour.days }}</span><h3>Happy hour</h3><b class="dn-price">{{ promos.happy_hour.time }}</b><p>At every location with a bar. Bolton doesn&rsquo;t have one yet.</p></article>
+      <article class="dn-card dn-card--deal"><span class="eyebrow">{{ promos.happy_hour.days }}</span><h3>Happy hour</h3><b class="dn-price">{{ promos.happy_hour.time }}</b><p>At every location with a bar &mdash; from 4pm where we open at 4pm. Bolton doesn&rsquo;t have one yet.</p></article>
     </div>
     <p class="note" style="margin-top:18px">Live music, trivia and bingo run most weeks too &mdash; the <a href="{{ u('/entertainment/') }}">entertainment page</a> has the current lineup by location.</p>
   </div>
@@ -4699,6 +4699,7 @@ def happy_hour(l):
     if not hh:
         return None
     hh = dict(hh)
+    hh["hours"] = happy_hour_windows(l)
     if hh.get("starts"):
         d = date.fromisoformat(hh["starts"])
         hh["starts_long"] = f"{d.strftime('%A')}, {d.strftime('%B')} {d.day}"
@@ -4959,7 +4960,7 @@ def main():
         oven = "wood-fired " if l.get("wood", True) else ""
         desc = f"Italian restaurant and {oven}pizza at {l['street']}, {l['city']}, {l['state']}: pasta, chicken parm, wings and kids' meals. Hours, {l['phone']}, order online."
         pages.append((f"/locations/{l['slug']}/", title, desc, "location",
-                      dict(l=l, lm=loc_menu(l), hh=happy_hour(l), rows=hours_rows(l), specials=special_rows(l), near=others, faqs=faqs, events=location_events(l), ent_dates=ent_dated(l), partners=PARTNERS.get(l['slug'], []),
+                      dict(l=l, lm=loc_menu(l), hh=happy_hour(l), hh_when=happy_hour_windows(l), rows=hours_rows(l), specials=special_rows(l), near=others, faqs=faqs, events=location_events(l), ent_dates=ent_dated(l), partners=PARTNERS.get(l['slug'], []),
                            local_page=next((t for t in TOWN_PAGES if t["store"] == l["slug"]), None)), schema, l["photo"], l["photo"]))
 
     menu_schema = {"@type": "Menu", "@id": abs_url("/our-menu/#menu"), "name": "Square Peg Pizzeria menu", "url": abs_url("/our-menu/"),
