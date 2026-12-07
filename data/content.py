@@ -1307,7 +1307,25 @@ EVENTS = {
             "cta": "Sign up",
             "host": "Hosted with Artistry Creative Studio",
         },
-        # The three Shelton nights below sell nothing, so they carry no url and
+        {
+            # Dec 16 2026 is a Wednesday -- checked. Shelton opens at 4pm on a
+            # Wednesday and closes at 9, so a 6:30 start leaves the room about
+            # two and a half hours. Paint Bar CT, not Artistry -- both studios
+            # run nights here and the flyers credit different handles.
+            "title": "Nutcracker Paint & Sip",
+            "date": "2026-12-16",
+            "announce": "2026-12-05",
+            "blurb": "Paint your own 14\u2033 wooden nutcracker and carry him home the "
+                     "same night. Every brush, every paint and the nutcracker itself "
+                     "are on the table, and the first drink comes with the ticket \u2014 "
+                     "just bring yourself.",
+            "meta": ["6:30 PM", "$35 per person", "First drink included",
+                     "14\u2033 nutcracker to take home"],
+            "url": "https://squarepegholiday.eventbrite.com",
+            "cta": "Get tickets",
+            "host": "Hosted with Paint Bar CT (@paintbarct)",
+        },
+        # The four Shelton nights below sell nothing, so they carry no url and
         # the card prints no ticket button. Each one hides itself the day after
         # it happens, like everything else in here.
         {
@@ -1339,6 +1357,26 @@ EVENTS = {
                      "to eleven \u2014 as our thank-you for the year.",
             "meta": ["2\u20136 PM & 8:30\u201311 PM", "Two happy hours",
                      "No ticket needed"],
+        },
+        {
+            # Dec 23 2026 is a Wednesday -- checked. "Doors open at 4 PM" on the
+            # flyer is simply when Shelton opens on a Wednesday, so the night
+            # runs 4pm to the usual 9pm close.
+            #
+            # Happy hour runs the whole night rather than stopping at six, which
+            # is why the card says so: the location page's own happy hour strip
+            # will still show the standing Wed 4-6pm window, and this is the one
+            # evening that is not true.
+            "title": "Festivus",
+            "date": "2026-12-23",
+            "announce": "2026-12-05",
+            "blurb": "A Festivus for the rest of us, the night before Christmas Eve. "
+                     "The pole goes up, grievances get aired, and feats of strength "
+                     "are attempted by people who really should know better. Happy "
+                     "hour runs all night instead of stopping at six, and the pole is "
+                     "there for photographs with anyone brave enough to pose.",
+            "meta": ["Doors 4 PM", "Airing of grievances", "Feats of strength",
+                     "Happy hour all night"],
         },
     ],
     "delray-beach-fl": [
