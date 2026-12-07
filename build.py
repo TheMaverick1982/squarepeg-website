@@ -322,6 +322,10 @@ EMAIL_IMAGES = [
     # square; it goes into the email square and untouched rather than cropped
     # to a band, which would cost them their headline.
     ("paint-sip", "paint-sip-art", 1000, 1000, 0.50),
+    # The three Shelton nights before Christmas. Typographic rather than a
+    # photo: the three events have three pieces of artwork in three styles and
+    # none of them crops to a 2:1 banner. Source: email_banner_shelton.py.
+    ("shelton-december", "shelton-december-email", 1000, 500, 0.50),
     # Halloween-weekend $5 reward. Drawn, not photographed, and already at
     # 1000x560, so this is a straight pass-through to JPEG.
     ("halloween-reward", "halloween-reward", 1000, 560, 0.50),

@@ -7,3 +7,7 @@ _source/
 node_modules/
 .vercel
 *.prev/
+
+# Intermediate PDF/PNG from the email banner generators; only the JPEG they
+# write into assets/img-src is a deliverable.
+Claude outputs/_banners/
