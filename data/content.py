@@ -708,7 +708,7 @@ REVIEWS = [
 FUNDRAISER_FAQ = [
     ("Does takeout count?", "Yes, as long as supporters phone the order through to the restaurant. Dine-in and called-in pickup both count. An order placed on our website doesn’t — it never gets attached to your group — and nor does anything through a third-party delivery app like DoorDash, Uber Eats or Grubhub. Worth putting in your own invite in those words."),
     ("How do supporters make their purchase count?", "They order from the location you booked, on your Tuesday, any time from 4pm to close — dining in, or calling the restaurant to arrange a pickup — and tell whoever takes the order that they’re supporting your organization. Pickup has to be phoned in; an order placed on our website can’t be credited to you."),
-    ("How much does our organization earn?", "20% of qualifying food sales, excluding tax and alcohol. We total everything at the end of the night and send the donation after the event."),
+    ("How much does our organization earn?", "20% of qualifying food sales, excluding tax and alcohol. We total everything and send the donation after the event."),
     ("How many organizations can book a night?", "One organization per location per Tuesday. If your date is taken, we’ll add you to our priority waiting list."),
     ("What do we get to promote it?", "A custom digital flyer and social-ready graphics made by our team. Server tracking and sales reporting are handled by us."),
 ]
